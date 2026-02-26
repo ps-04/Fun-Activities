@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brand Tagline Quiz</title>
+
+<style>
+/* Animated Gradient Background */
+body {
+    font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(-45deg, #667eea, #764ba2, #6dd5ed, #2193b0);
+    background-size: 400% 400%;
+    animation: gradientBG 12s ease infinite;
+    color: #fff;
+    min-height: 100vh;
+    font-size: 18px;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Header */
+header {
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(12px);
+    padding: 25px 40px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 3.2em;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* Circular Logo */
+.logo {
+    position: absolute;
+    top: 15px;
+    right: 30px;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid white;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+}
+
+.logo:hover {
+    transform: scale(1.15);   /* Smooth zoom effect */
+    box-shadow: 0 0 25px rgba(255,255,255,0.9);
+}
+
+/* Container */
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 40px 20px;
+    gap: 20px;
+}
+
+/* Glass Boxes */
+.box {
+    width: 170px;
+    height: 110px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    text-align: center;
+    font-size: 1.4em;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+.box:hover {
+    transform: translateY(-8px) scale(1.05);
+}
+
+.box.revealed {
+    background: linear-gradient(45deg, #27ae60, #2ecc71);
+    cursor: not-allowed;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(5px);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: rgba(255,255,255,0.95);
+    color: black;
+    padding: 35px;
+    width: 450px;
+    max-width: 90%;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+}
+
+.modal-content h2 {
+    font-size: 2.2em;
+}
+
+.modal-content p {
+    font-size: 1.5em;
+}
+
+.brand-logo {
+    max-width: 450px;
+    max-height: 250px;
+    margin-bottom: 15px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Close Button */
+.close {
+    float: right;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+/* OK Button */
+.ok-btn {
+    background: linear-gradient(45deg, #27ae60, #2ecc71);
+    color: white;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 30px;
+    margin-top: 20px;
+    cursor: pointer;
+    font-size: 1.2em;
+    transition: 0.3s;
+}
+
+.ok-btn:hover {
+    transform: scale(1.05);
+}
+
+/* Next Button */
+.next-btn {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    padding: 15px 30px;
+    background: linear-gradient(45deg, #e74c3c, #c0392b);
+    color: white;
+    text-decoration: none;
+    border-radius: 50px;
+    font-size: 1.3em;
+    font-weight: bold;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    transition: 0.3s;
+}
+
+.next-btn:hover {
+    transform: translateY(-5px);
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Logo-Phile</h1>
+    <img src="pcjabin.jpg" class="logo">
+</header>
+
+<div class="container" id="boxContainer"></div>
+
+<!-- Tagline Modal -->
+<div id="taglineModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Brand Tagline</h2>
+        <p id="modalTagline"></p>
+        <button id="okBtn" class="ok-btn">Reveal Brand</button>
+    </div>
+</div>
+
+<!-- Answer Modal -->
+<div id="answerModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>The Brand is:</h2>
+        <img id="answerLogo" class="brand-logo" src="" alt="Brand Logo">
+        <p id="answerText"></p>
+    </div>
+</div>
+
+<a href="rules_game4.html" class="next-btn">Next ➜</a>
+
+<script>
+
+/* AUTO GENERATE 40 BOXES */
+const container = document.getElementById("boxContainer");
+for(let i=1;i<=40;i++){
+    const div = document.createElement("div");
+    div.className="box";
+    div.id="box"+i;
+    div.innerText="Tagline " + i;
+    container.appendChild(div);
+}
+
+/* TAGLINES */
+const taglines = {
+box1:"Just Do It",
+box2:"Think Different",
+box3:"I'm Lovin' It",
+box4:"The Happiest Place on Earth",
+box5:"Because You're Worth It",
+box6:"Finger Lickin' Good",
+box7:"Have It Your Way",
+box8:"Kuch Meetha Ho Jaaye",
+box9:"The Ultimate Driving Machine",
+box10:"Desh Ka Namak",
+
+box11:"Open Happiness",
+box12:"Connecting People",
+box13:"Impossible is Nothing",
+box14:"The King of Beers",
+box15:"Start Something Priceless",
+box16:"Save Money. Live Better.",
+box17:"Darr Ke Aage Jeet Hai",
+box18:"The Best a Man Can Get",
+box19:"Ideas for Life",
+box20:"Let’s Go Places",
+
+box21:"Aaj Kuch Toofani Kartey Hain",
+box22:"Obey Your Thirst",
+box23:"Empowering Us All",
+box24:"The Taste of India",
+box25:"Innovation That Excites",
+box26:"Move Fast and Break Things",
+box27:"Daag Acche Hain!",
+box28:"The King Of Good Times",
+box29:"The Power of Dreams",
+box30:"Driven by Passion",
+
+box31:"Dimaag Ki Batti Jala De",
+box32:"Make Believe",
+box33:"Think Big",
+box34:"Don’t Be Evil",
+box35:"We Bring Good Things to Life",
+box36:"Connecting Aspirations",
+box37:"Going Places Together",
+box38:"Designed for Driving Pleasure",
+box39:"Quality Never Goes Out of Style",
+box40:"Connecting Bharat"
+};
+
+/* ANSWERS WITH LOCAL LOGO PATHS */
+const answers = {
+box1:{name:"Nike", logo:"nike.png"},
+box2:{name:"Apple", logo:"apple.png"},
+box3:{name:"McDonald's", logo:"mcdonalds.png"},
+box4:{name:"Disneyland", logo:"disneyland.png"},
+box5:{name:"L'Oréal", logo:"loreal.png"},
+box6:{name:"KFC", logo:"kfc.png"},
+box7:{name:"Burger King", logo:"BK.jpg"},
+box8:{name:"Dairy Milk", logo:"dairy.jpg"},
+box9:{name:"BMW", logo:"bmw.png"},
+box10:{name:"Tata Salt", logo:"tatasalt.png"},
+box11:{name:"Coca-Cola", logo:"cocacola.jpg"},
+box12:{name:"Nokia", logo:"nokia.png"},
+box13:{name:"Adidas", logo:"adidas.png"},
+box14:{name:"Budweiser", logo:"budweiser.png"},
+box15:{name:"Master Card", logo:"mastercard.png"},
+box16:{name:"Walmart", logo:"walmart.png"},
+box17:{name:"Mountain Dew", logo:"mountaindew.png"},
+box18:{name:"Gillette", logo:"gillette.png"},
+box19:{name:"Panasonic", logo:"panasonic.png"},
+box20:{name:"Toyota", logo:"toyota.png"},
+box21:{name:"Thumbs up", logo:"thumbsup.png"},
+box22:{name:"Sprite", logo:"sprite.png"},
+box23:{name:"Cisco", logo:"cisco.png"},
+box24:{name:"Amul", logo:"amul.png"},
+box25:{name:"Nissan", logo:"nissan.png"},
+box26:{name:"Facebook", logo:"facebook.png"},
+box27:{name:"Surf Excel", logo:"surfexcel.png"},
+box28:{name:"Kingfisher", logo:"kingfisher.png"},
+box29:{name:"Honda", logo:"honda.png"},
+box30:{name:"Ferrari", logo:"ferrari.png"},
+box31:{name:"Mentos", logo:"mentos.png"},
+box32:{name:"Sony", logo:"sony.png"},
+box33:{name:"LG", logo:"lg.png"},
+box34:{name:"Google", logo:"google.webp"},
+box35:{name:"General Electric", logo:"general.png"},
+box36:{name:"Tata Motors", logo:"tata.png"},
+box37:{name:"Qatar Airways", logo:"qatarairways.png"},
+box38:{name:"Mercedes-Benz", logo:"mercedes.png"},
+box39:{name:"Levi's", logo:"levi's.png"},
+box40:{name:"Bharat Sanchar Nigam Limited", logo:"bsnl.png"}
+};
+
+const taglineModal = document.getElementById('taglineModal');
+const answerModal = document.getElementById('answerModal');
+const modalTagline = document.getElementById('modalTagline');
+const answerText = document.getElementById('answerText');
+const answerLogo = document.getElementById('answerLogo');
+const okBtn = document.getElementById('okBtn');
+
+/* CLOSE BUTTONS */
+document.querySelectorAll('.close').forEach(btn=>{
+    btn.onclick=()=>{
+        taglineModal.style.display="none";
+        answerModal.style.display="none";
+    }
+});
+
+window.onclick=function(e){
+    if(e.target==taglineModal) taglineModal.style.display="none";
+    if(e.target==answerModal) answerModal.style.display="none";
+};
+
+/* BOX CLICK */
+document.querySelectorAll(".box").forEach(box=>{
+    box.onclick=function(){
+        if(this.classList.contains("revealed")) return;
+
+        const id=this.id;
+        modalTagline.textContent=taglines[id];
+        taglineModal.style.display="flex";
+
+        okBtn.onclick=()=>{
+            taglineModal.style.display="none";
+            answerText.textContent=answers[id].name;
+            answerLogo.src=answers[id].logo;
+            answerLogo.style.display="block";
+            answerModal.style.display="flex";
+            this.classList.add("revealed");
+        };
+    };
+});
+
+/* NEXT PAGE */
+function goToNextPage(){
+    window.location.href="rules_game4.html";
+}
+
+</script>
+
+</body>
+</html>

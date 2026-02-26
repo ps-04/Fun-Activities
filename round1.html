@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Task Boxes</title>
+
+<style>
+body {
+    font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(-45deg, #667eea, #764ba2, #6dd5ed, #2193b0);
+    background-size: 400% 400%;
+    animation: gradientBG 12s ease infinite;
+    color: #fff;
+    min-height: 100vh;
+}
+
+/* Background Animation */
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* HEADER */
+header {
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(12px);
+    padding: 25px 40px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 3.5em;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+/* Circular Logo */
+.logo {
+    position: absolute;
+    right: 30px;
+    top: 15px;
+    height: 80px;
+    width: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid white;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+    transition: transform 0.3s ease;
+}
+
+.logo:hover {
+    transform: scale(1.1);
+}
+
+/* CONTAINER */
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 40px;
+    gap: 20px;
+}
+
+/* GLASS TASK BOX */
+.box {
+    width: 140px;
+    height: 140px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(12px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1.2em;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+.box:hover {
+    transform: translateY(-8px) scale(1.05);
+}
+
+.box.completed {
+    background: linear-gradient(45deg, #27ae60, #2ecc71);
+}
+
+.box.frozen {
+    background: gray;
+    cursor: not-allowed;
+}
+
+/* MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 10;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.6);
+}
+
+.modal-content {
+    background: rgba(255,255,255,0.95);
+    color: black;
+    margin: 8% auto;
+    padding: 40px;
+    width: 420px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.4);
+}
+
+.modal-content h2 {
+    font-size: 2em;
+}
+
+.modal-content p {
+    font-size: 1.3em;
+}
+
+.close {
+    float: right;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+/* COMPLETE BUTTON */
+.complete-btn {
+    background: linear-gradient(45deg, #27ae60, #2ecc71);
+    color: white;
+    border: none;
+    padding: 14px 25px;
+    margin-top: 20px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+}
+
+.complete-btn:hover {
+    transform: translateY(-4px);
+}
+
+/* NEXT BUTTON */
+.next-btn {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background: linear-gradient(45deg, #e74c3c, #ff6b6b);
+    color: white;
+    padding: 16px 35px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+}
+
+.next-btn:hover {
+    transform: translateY(-5px);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 2.2em;
+    }
+
+    .box {
+        width: 110px;
+        height: 110px;
+        font-size: 1em;
+    }
+
+    .modal-content {
+        width: 90%;
+    }
+}
+</style>
+
+</head>
+<body>
+
+<header>
+<h1>Round 1</h1>
+<img src="pcjabin.jpg" class="logo">
+</header>
+
+<div class="container">
+
+<!-- 50 Boxes -->
+<script>
+for(let i=1;i<=50;i++){
+document.write(`<div class="box" id="box${i}">Box ${i}</div>`);
+}
+</script>
+
+</div>
+
+
+<!-- Task Modal -->
+<div id="taskModal" class="modal">
+<div class="modal-content">
+<span class="close" id="closeTask">&times;</span>
+<h2 id="modalTitle"></h2>
+<p id="modalTask"></p>
+<button id="completeBtn" class="complete-btn">Completed</button>
+</div>
+</div>
+
+<!-- Answer Modal -->
+<div id="answerModal" class="modal">
+<div class="modal-content">
+<span class="close" id="closeAnswer">&times;</span>
+<h2>Completed</h2>
+<p id="answerText"></p>
+</div>
+</div>
+
+<button class="next-btn" onclick="location.href='rules_game2.html'">Next</button>
+
+
+<script>
+
+// TASKS
+const tasks = {
+box1:"Artificial Intelligence",
+box2:"Machine Learning",
+box3:"Data Science",
+box4:"Cloud Computing",
+box5:"Cyber Security",
+box6:"Operating System",
+box7:"Database",
+box8:"Internet",
+box9:"Search Engine",
+box10:"Algorithm",
+
+box11:"Software",
+box12:"Programming",
+box13:"Programmer",
+box14:"Compiler",
+box15:"Debugging",
+box16:"User Interface",
+box17:"Hardware",
+box18:"Login",
+box19:"Password",
+box20:"Encryption",
+
+box21:"Server",
+box22:"Client Request",
+box23:"Website",
+box24:"Web Browser",
+box25:"Mobile Application",
+box26:"Data Analysis",
+box27:"Data Storage",
+box28:"Backup",
+box29:"Digital Signature",
+box30:"Authentication",
+
+box31:"Authorization",
+box32:"Firewall",
+box33:"Network Security",
+box34:"Cloud Storage",
+box35:"Processor",
+box36:"Memory",
+box37:"Input Device",
+box38:"Output Device",
+box39:"Computer",
+box40:"Technology",
+
+box41:"Android",
+box42:"Computer Virus",
+box43:"Retrieve",
+box44:"Big Data",
+box45:"Software Engineer",
+box46:"Engineer",
+box47:"Commerce Technology",
+box48:"Digital Art",
+box49:"University System",
+box50:"Modern Technology"
+};
+
+
+// ANSWERS
+const answers = {
+Box1:"Well Played! Correct answer: ಕೃತಕ ಬುದ್ಧಿಮತ್ತೆ / कृत्रिम बुद्धिमत्ता",
+Box2: "Well Played! Correct answer: ಯಂತ್ರ ಕಲಿಕೆ / यंत्र शिक्षण",
+Box3: "Well Played! Correct answer: ದತ್ತ ವಿಜ್ಞಾನ / आँकड़ा विज्ञान",
+Box4: "Well Played! Correct answer: ಮೇಘ ಗಣಕಯಂತ್ರಣ / मेघ अभिकलन",
+Box5: "Well Played! Correct answer: ಜಾಲ ಭದ್ರತೆ / जाल सुरक्षा",
+Box6: "Well Played! Correct answer: ಕಾರ್ಯನಿರ್ವಹಣಾ ವ್ಯವಸ್ಥೆ / प्रचालन तंत्र",
+Box7: "Well Played! Correct answer: ದತ್ತಾಂಶ ಸಂಚಯ / आँकड़ा संचय",
+Box8: "Well Played! Correct answer: ಅಂತರ್ಜಾಲ / अंतर्जाल",
+Box9: "Well Played! Correct answer: ಹುಡುಕು ಯಂತ್ರ / खोज इंजन",
+Box10: "Well Played! Correct answer: ಕ್ರಮಾವಳಿ / कलन विधि",
+
+Box11: "Well Played! Correct answer: ತಂತ್ರಾಂಶ / सॉफ्टवेयर (मृदु सामग्री)",
+Box12: "Well Played! Correct answer: ಪರಿಕ್ರಮಣ / पुनरावृत्ति",
+Box13: "Well Played! Correct answer: ತಂತ್ರಾಂಶ ರಚನೆಕಾರ / सॉफ्टवेयर निर्माता",
+Box14: "Well Played! Correct answer: ಸಂಕಲಕ / संकलक",
+Box15: "Well Played! Correct answer: ದೋಷನಿವಾರಣೆ / दोषनिवारण",
+Box16: "Well Played! Correct answer: ಬಳಕೆದಾರರ ಸಂವಹನ ಮಾಧ್ಯಮ / उपयोगकर्ता अंतराफलक",
+Box17: "Well Played! Correct answer: ಯಂತ್ರಾಂಶ / यंत्रांश",
+Box18: "Well Played! Correct answer: ಪ್ರವೇಶ / प्रवेश",
+Box19: "Well Played! Correct answer: ಗುಪ್ತಪದ / कूटशब्द",
+Box20: "Well Played! Correct answer: ಗೂಢಲಿಪೀಕರಣ / कूटलेखन",
+
+Box21: "Well Played! Correct answer: ಪೂರೈಕೆಗಣಕ / सेवाप्रदाता",
+Box22: "Well Played! Correct answer: ಗ್ರಾಹಕ ಮನವಿ / ग्राहक अनुरोध",
+Box23: "Well Played! Correct answer: ಜಾಲತಾಣ / जालस्थल",
+Box24: "Well Played! Correct answer: ಜಾಲ ವೀಕ್ಷಕ / जाल विचरक",
+Box25: "Well Played! Correct answer: ಮೊಬೈಲ್ ಅನ್ವಯಕ / चलभाष अनुप्रयोग",
+Box26: "Well Played! Correct answer: ದತ್ತಾಂಶ ವಿಶ್ಲೇಷಣೆ / आँकड़ा विश्लेषण",
+Box27: "Well Played! Correct answer: ದತ್ತಾಂಶ ಸಂಗ್ರಹಣೆ / आँकड़ा भंडारण",
+Box28: "Well Played! Correct answer: ಪ್ರತಿಸಂಗ್ರಹ / प्रतिरोಧ (या द्रुतिका)",
+Box29: "Well Played! Correct answer: ವಿಚ್ಛೇದಕ ಸಹಿ / अंकीय हस्ताक्षर",
+
+Box30: "Well Played! Correct answer: ದೃಢೀಕರಣ / प्रमाणीकरण",
+Box31: "Well Played! Correct answer: ಅಧಿಕಾರ ನೀಡಿಕೆ / प्राधिकरण",
+Box32: "Well Played! Correct answer: ಸುರಕ್ಷಾ ಕವಚ / सुरक्षा कवच",
+Box33: "Well Played! Correct answer: ಜಾಲಬಂಧ ಭದ್ರತೆ / संजाल सुरक्षा",
+Box34: "Well Played! Correct answer: ಮೇಘ ಸಂಗ್ರಹಣೆ / मेघ भंडारण",
+Box35: "Well Played! Correct answer: ಸಂಸ್ಕಾರಕ / संसाधक",
+Box36: "Well Played! Correct answer: ಸ್ಮೃತಿ / ನೆನಪಿನ ಶಕ್ತಿ / स्मृति",
+Box37: "Well Played! Correct answer: ದತ್ತಾಂಶ ಪ್ರದಾನ ಸಾಧನ / निवेश युक्ति",
+Box38: "Well Played! Correct answer: ಫಲಿತಾಂಶ ಪ್ರದಾನ ಸಾಧನ / निर्गम युक्ति",
+Box39: "Well Played! Correct answer: ಗಣಕಯಂತ್ರ / संगणक",
+Box40: "Well Played! Correct answer: ತಂತ್ರಜ್ಞಾನ / प्रौद्योगिकी",
+
+Box41: "Well Played! Correct answer: ಆಂಡ್ರಾಯ್ಡ್ / एंड्रॉइड",
+Box43: "Well Played! Correct answer: ಮರುಪಡೆಯುವಿಕೆ / पुनः प्राप्ति",
+Box44: "Well Played! Correct answer: ಬೃಹತ್ ದತ್ತಾಂಶ / विशाल आँकड़ा",
+Box45: "Well Played! Correct answer: ತಂತ್ರಾಂಶ ಅಭಿಯಂತರ / सॉफ्टवेयर अभियंता",
+Box46: "Well Played! Correct answer: ಅಭಿಯಂತರ / अभियंता",
+Box47: "Well Played! Correct answer: ವಾಣಿಜ್ಯ ತಂತ್ರಜ್ಞಾನ / वाणिज्यिक प्रौद्योगिकी",
+Box48: "Well Played! Correct answer: ಡಿಜಿಟಲ್ ಕಲೆ / अंकीय कला",
+Box49: "Well Played! Correct answer: ವಿಶ್ವವಿದ್ಯಾಲಯ ವ್ಯವಸ್ಥೆ / विश्वविद्यालय प्रणाली",
+Box50: "Well Played! Correct answer: ಆಧುನಿಕ ತಂತ್ರಜ್ಞಾನ / आधुनिक प्रौद्योगिकी",
+};
+
+
+// MODAL ELEMENTS
+const taskModal=document.getElementById("taskModal");
+const answerModal=document.getElementById("answerModal");
+const modalTitle=document.getElementById("modalTitle");
+const modalTask=document.getElementById("modalTask");
+const answerText=document.getElementById("answerText");
+let currentBox=null;
+
+
+// CLICK BOX
+document.querySelectorAll(".box").forEach(box=>{
+box.onclick=function(){
+
+if(this.classList.contains("frozen")) return;
+
+currentBox=this.id;
+
+modalTitle.innerText=this.innerText;
+modalTask.innerText=tasks[this.id];
+
+taskModal.style.display="block";
+};
+});
+
+
+// COMPLETE BUTTON
+document.getElementById("completeBtn").onclick=function(){
+
+taskModal.style.display="none";
+
+answerText.innerText=answers[currentBox];
+answerModal.style.display="block";
+
+const box=document.getElementById(currentBox);
+box.classList.add("completed");
+box.classList.add("frozen");
+
+};
+
+
+// CLOSE BUTTONS
+document.getElementById("closeTask").onclick=()=>taskModal.style.display="none";
+document.getElementById("closeAnswer").onclick=()=>answerModal.style.display="none";
+
+
+// CLOSE OUTSIDE
+window.onclick=function(e){
+if(e.target==taskModal) taskModal.style.display="none";
+if(e.target==answerModal) answerModal.style.display="none";
+}
+
+</script>
+
+</body>
+</html>
